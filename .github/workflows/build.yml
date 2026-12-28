@@ -1,0 +1,53 @@
+name: Build mod
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify source archive
+        shell: bash
+        run: |
+          SOURCE_ZIP="DuniaAnime-ForgeMod-Source-Fixed-PlayState.zip"
+          if [ ! -f "$SOURCE_ZIP" ]; then
+            echo "::error::File $SOURCE_ZIP tidak ditemukan di root repository. Upload source ZIP yang sudah diperbaiki."
+            exit 1
+          fi
+          echo "SOURCE_ZIP=$SOURCE_ZIP" >> "$GITHUB_ENV"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Extract source project
+        shell: bash
+        run: unzip -oq "$SOURCE_ZIP" -d .
+
+      - name: Build mod
+        working-directory: DuniaAnime-ForgeMod
+        run: gradle build --no-daemon
+
+      - name: Upload JAR artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DuniaAnime-Ultimate-Edition-Forge-1.20.1
+          path: DuniaAnime-ForgeMod/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
