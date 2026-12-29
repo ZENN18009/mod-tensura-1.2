@@ -17,7 +17,7 @@ jobs:
       - name: Verify source archive
         shell: bash
         run: |
-          SOURCE_ZIP="DuniaAnime-ForgeMod-Source-Fixed-PlayState.zip"
+          SOURCE_ZIP="DuniaAnime-ForgeMod-Source-Roda (1).zip"
           if [ ! -f "$SOURCE_ZIP" ]; then
             echo "::error::File $SOURCE_ZIP tidak ditemukan di root repository. Upload source ZIP yang sudah diperbaiki."
             exit 1
